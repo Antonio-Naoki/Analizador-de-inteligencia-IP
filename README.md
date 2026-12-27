@@ -1,225 +1,190 @@
-# Analizador de Inteligencia IP - OSINT Tool
+# Analizador de Inteligencia IP
 
-Herramienta profesional de código abierto para realizar un análisis OSINT (Open Source Intelligence) completo de direcciones IP. Esta aplicación integra múltiples fuentes de inteligencia de amenazas y herramientas de red para proporcionar un análisis exhaustivo.
+Aplicación web OSINT para analizar direcciones IPv4 e IPv6 mediante fuentes públicas de inteligencia. Centraliza reputación, amenazas, geolocalización, DNS, WHOIS, sistemas autónomos y puertos en una interfaz responsive, bilingüe y orientada a la lectura de resultados.
 
-## 🚀 Características
+## Características
 
-### Inteligencia de Amenazas
-- **AbuseIPDB**: Reportes de abuso y scoring
-- **VirusTotal**: Detecciones de malware y reputación
-- **IPQualityScore**: Detección de VPN/Proxy/Tor y scoring de fraude
-- **AlienVault OTX**: Indicadores de compromiso y pulsos de amenazas
-- **Scoring Agregado**: Análisis combinado de múltiples fuentes
+- **Inteligencia de amenazas:** puntuación agregada, nivel de riesgo, detecciones y estado de la IP.
+- **Fuentes integradas:** AbuseIPDB, VirusTotal, IPQualityScore y AlienVault OTX.
+- **Información de red:** registros A, AAAA, MX, NS, TXT, CNAME, DNS inverso, WHOIS y ASN.
+- **Geolocalización:** país, ciudad, región, código postal, zona horaria, coordenadas, ISP y enlace a Google Maps.
+- **Análisis de puertos:** puertos abiertos, servicios, vulnerabilidades conocidas y clasificación de riesgo mediante Shodan.
+- **Exportación:** reportes en JSON, CSV, PDF y Markdown.
+- **Interfaz ES/EN:** español por defecto, selector de inglés y preferencia guardada en el navegador.
+- **Temas:** modo oscuro y claro con persistencia local.
+- **Diseño responsive:** globo de red SVG animado, estados de carga, historial de búsquedas y controles adaptados a móvil.
+- **Accesibilidad:** navegación por teclado, etiquetas accesibles y respeto a la preferencia de movimiento reducido.
 
-### Información de Red
-- **DNS Completo**: Registros A, AAAA, MX, NS, TXT, CNAME
-- **WHOIS**: Información de registro y organización
-- **Reverse DNS**: Resolución inversa de IP a hostname
-- **ASN/BGP**: Información del sistema autónomo y rutas BGP
+## Tecnologías
 
-### Análisis de Puertos
-- **Shodan Integration**: Puertos abiertos detectados
-- **Detección de Servicios**: Identificación de servicios y versiones
-- **Vulnerabilidades**: CVEs conocidos asociados
-- **Evaluación de Riesgo**: Clasificación de puertos por nivel de amenaza
+### Frontend
 
-### Información Geográfica
-- País, ciudad, región, código postal
-- Zona horaria
-- Coordenadas GPS con enlace a Google Maps
-- ISP y organización
+- React 18 y TypeScript
+- Vite
+- Tailwind CSS y CSS personalizado
+- Lucide React
+- jsPDF y jsPDF-AutoTable
 
-### Exportación de Datos
-- **JSON**: Formato estructurado
-- **CSV**: Compatible con Excel
-- **PDF**: Reporte profesional con formato
-- **Markdown**: Documentación
+### Backend
 
-### Interfaz de Usuario
-- Tema oscuro/claro
-- Historial de búsquedas
-- Loading states y skeleton screens
-- Diseño responsive
-- Integración con Shodan para investigación adicional
+- Node.js y Express
+- TypeScript ejecutado con tsx
+- Axios
+- NodeCache
+- Express Rate Limit
+- whois-json y el módulo DNS de Node.js
 
-## 📋 Requisitos Previos
+## Requisitos
 
-- Node.js 18+ 
-- npm o yarn
+- Node.js 18 o superior
+- npm 9 o superior
 
-## 🔧 Instalación
+## Inicio rápido
 
-1. **Clona el repositorio:**
+1. Clona el repositorio:
+
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
-   cd project
+   git clone https://github.com/Antonio-Naoki/Analizador-de-inteligencia-IP.git
+   cd Analizador-de-inteligencia-IP
    ```
 
-2. **Instala las dependencias:**
+2. Instala las dependencias:
+
    ```bash
    npm install
    ```
 
-3. **Configura las claves API (opcional pero recomendado):**
-   
-   Copia el archivo de ejemplo:
+3. Copia `.env.example` como `.env` y añade tus propias claves de API. Todas son opcionales; sin ellas, la aplicación ofrece un conjunto reducido de datos.
+
+4. Inicia el frontend y el backend:
+
    ```bash
-   copy .env.example .env
+   npm run dev:full
    ```
-   
-   Edita `.env` y agrega tus claves API:
-   
-   - **AbuseIPDB** (gratis hasta 1000 requests/día): https://www.abuseipdb.com/api
-   - **VirusTotal** (gratis con límites): https://www.virustotal.com/gui/my-apikey
-   - **IPQualityScore** (gratis con límites): https://www.ipqualityscore.com/create-account
-   - **AlienVault OTX** (gratis): https://otx.alienvault.com/api
-   - **Shodan** (opcional): https://account.shodan.io/
 
-   > **Nota**: La aplicación funciona sin claves API, pero con datos limitados. Para obtener información completa de threat intelligence y puertos, se recomienda configurar al menos AbuseIPDB y Shodan.
+5. Abre [http://localhost:5173](http://localhost:5173).
 
-## 🎯 Uso
+El backend escucha por defecto en [http://localhost:3001](http://localhost:3001) y Vite redirige automáticamente las solicitudes `/api` hacia ese puerto.
 
-### Modo Desarrollo (Recomendado)
+## Configuración
 
-Inicia tanto el backend como el frontend:
+Define las claves en `.env`, nunca directamente en el código del frontend:
 
-```bash
-npm run dev:full
-```
+| Variable | Servicio | Función |
+| --- | --- | --- |
+| `ABUSEIPDB_API_KEY` | AbuseIPDB | Reportes y puntuación de abuso |
+| `VIRUSTOTAL_API_KEY` | VirusTotal | Detecciones y reputación |
+| `IPQUALITYSCORE_API_KEY` | IPQualityScore | VPN, proxy, Tor y puntuación de fraude |
+| `ALIENVALUT_OTX_API_KEY` | AlienVault OTX | Pulsos e indicadores de compromiso |
+| `SHODAN_API_KEY` | Shodan | Puertos, servicios y vulnerabilidades |
+| `PORT` | Backend | Puerto del servidor; `3001` por defecto |
+| `NODE_ENV` | Backend | Entorno de ejecución |
 
-O inícialos por separado:
+La variable `ALIENVALUT_OTX_API_KEY` conserva ese nombre por compatibilidad con la configuración actual del servidor.
 
-```bash
-# Terminal 1: Backend
-npm run server
+Para obtener claves, utiliza los sitios oficiales de [AbuseIPDB](https://www.abuseipdb.com/api), [VirusTotal](https://www.virustotal.com/gui/my-apikey), [IPQualityScore](https://www.ipqualityscore.com/create-account), [AlienVault OTX](https://otx.alienvault.com/api) y [Shodan](https://account.shodan.io/).
 
-# Terminal 2: Frontend  
-npm run dev
-```
+## Uso
 
-La aplicación estará disponible en `http://localhost:5173`
-El backend estará en `http://localhost:3001`
+1. Introduce una dirección IPv4 o IPv6 pública, por ejemplo `8.8.8.8`.
+2. Pulsa **Analizar IP**.
+3. Revisa los paneles de amenazas, información básica, geolocalización, red, DNS, WHOIS y puertos.
+4. Utiliza **Exportar reporte** para descargar el resultado en el formato que necesites.
+5. Selecciona una búsqueda reciente para volver a introducirla en el formulario.
+6. Cambia entre **ES/EN** o entre tema oscuro y claro desde la barra superior.
 
-### Modo Producción
+Las consultas usan el idioma seleccionado para solicitar a IP-API los nombres geográficos disponibles. El historial, el idioma y el tema se guardan localmente en el navegador.
 
-```bash
-npm run build
-npm run preview
-```
+## Scripts
 
-## 📖 Cómo Usar la Aplicación
+| Comando | Descripción |
+| --- | --- |
+| `npm run dev` | Inicia Vite en modo desarrollo |
+| `npm run server` | Inicia el backend con recarga automática |
+| `npm run dev:full` | Inicia frontend y backend simultáneamente |
+| `npm run build` | Genera la compilación de producción en `dist/` |
+| `npm run preview` | Sirve localmente la compilación de producción |
+| `npm run lint` | Ejecuta ESLint sobre el proyecto |
 
-1. **Ingresa una dirección IP** en el campo de búsqueda (IPv4 o IPv6)
-2. **Haz clic en "Analizar IP"** para obtener la información
-3. **Explora los resultados** organizados en secciones:
-   - Threat Intelligence: Análisis de seguridad agregado
-   - Información Básica: Geolocalización e ISP
-   - DNS Records: Todos los registros DNS disponibles
-   - WHOIS: Información de registro
-   - Port Analysis: Puertos abiertos y servicios (requiere Shodan API)
-4. **Exporta los datos** usando el botón "Export Report" (JSON, CSV, PDF, o Markdown)
-5. **Consulta el historial** de tus últimas 10 búsquedas
+## Despliegue en Vercel
 
-## 🛠️ Tecnologías Utilizadas
+El repositorio incluye `api/index.ts` y `vercel.json` para ejecutar el backend Express como una función de Vercel. Las solicitudes `/api/*` se dirigen al mismo dominio HTTPS que el frontend, sin necesidad de configurar una URL externa ni usar el proxy de Vite en producción.
 
-### Frontend
-- React 18 con TypeScript
-- Vite (build tool)
-- Tailwind CSS
-- Lucide React (iconos)
-- jsPDF + autoTable (exportación PDF)
-- Recharts (visualizaciones)
+1. Importa el repositorio en Vercel o conecta el proyecto existente.
+2. Mantén `npm run build` como comando de compilación y `dist` como directorio de salida del frontend.
+3. Configura en **Project Settings → Environment Variables** las claves de API que utilizará el backend.
+4. Despliega y comprueba `/api/health` antes de realizar un análisis.
 
-### Backend
-- Express.js
-- Node.js con TypeScript
-- Axios (HTTP client)
-- node-cache (caching)
-- express-rate-limit (rate limiting)
-- whois-json (WHOIS lookups)
-- dns (built-in Node module)
+La geolocalización se consulta desde el servidor para evitar solicitudes HTTP bloqueadas por el navegador cuando la web funciona bajo HTTPS.
 
-### APIs Integradas
-- IP-API (geolocalización)
-- AbuseIPDB
-- VirusTotal
-- IPQualityScore
-- AlienVault OTX
-- Shodan
-- RIPE Stat (ASN/BGP)
+## API local
 
-## 📁 Estructura del Proyecto
+| Método | Endpoint | Descripción |
+| --- | --- | --- |
+| `GET` | `/api/health` | Comprueba el estado del backend |
+| `GET` | `/api/geolocation/:ip?lang=es` | Obtiene geolocalización e ISP mediante el servidor |
+| `GET` | `/api/threat-intel/:ip` | Obtiene inteligencia de amenazas |
+| `GET` | `/api/network/:ip` | Obtiene DNS, WHOIS y ASN |
+| `GET` | `/api/ports/:ip` | Obtiene información de puertos |
+| `GET` | `/api/analyze/:ip` | Ejecuta las tres consultas en paralelo |
 
-```
-project/
+Las respuestas se almacenan temporalmente en memoria durante 10 minutos para reducir consultas repetidas. Las rutas `/api` tienen un límite de 100 solicitudes por IP cada 15 minutos.
+
+## Estructura del proyecto
+
+```text
+Analizador-de-inteligencia-IP/
+├── api/
+│   └── index.ts                   # Handler serverless para Vercel
 ├── server/
-│   ├── server.ts              # Servidor Express
+│   ├── app.ts                     # Aplicación Express, middleware y endpoints
+│   ├── server.ts                  # Inicio del servidor local
 │   └── services/
-│       ├── threatIntel.ts     # Integraciones de threat intelligence
-│       ├── networkTools.ts    # DNS, WHOIS, ASN
-│       └── portScanning.ts    # Shodan integration
+│       ├── geolocation.ts         # Geolocalización mediante IP-API
+│       ├── threatIntel.ts         # Fuentes de inteligencia de amenazas
+│       ├── networkTools.ts        # DNS, WHOIS y ASN
+│       └── portScanning.ts        # Integración con Shodan
 ├── src/
-│   ├── App.tsx                # Componente principal
+│   ├── App.tsx                    # Página principal y flujo de análisis
+│   ├── i18n.ts                    # Traducciones y preferencia de idioma
+│   ├── index.css                  # Diseño, responsive y animaciones
 │   ├── components/
-│   │   ├── ThreatIntelCard.tsx
-│   │   ├── DnsRecordsTable.tsx
-│   │   ├── PortVisualization.tsx
-│   │   ├── WhoisInfo.tsx
-│   │   └── ExportMenu.tsx
+│   │   ├── NetworkGlobe.tsx       # Globo SVG animado
+│   │   ├── ThreatIntelCard.tsx    # Reputación y amenazas
+│   │   ├── DnsRecordsTable.tsx    # Tabla de registros DNS
+│   │   ├── WhoisInfo.tsx          # Datos WHOIS
+│   │   ├── PortVisualization.tsx  # Puertos y servicios
+│   │   └── ExportMenu.tsx         # Exportación de reportes
 │   └── utils/
-│       └── exportHelpers.ts   # Funciones de exportación
-├── .env.example               # Template de variables de entorno
-└── package.json
+│       └── exportHelpers.ts       # Generadores JSON, CSV, PDF y Markdown
+├── .env.example                   # Ejemplo de configuración
+├── vercel.json                    # Enrutamiento de API en producción
+├── package.json
+└── LICENSE                        # Licencia MIT
 ```
 
-## 🔐 Seguridad y Privacidad
+## Privacidad y seguridad
 
-- **API Keys**: Nunca expongas tus claves API en el frontend. Se manejan de forma segura en el servidor
-- **Rate Limiting**: El servidor tiene rate limiting activado (100 requests/15 minutos por IP)
-- **Caching**: Los resultados se cachean por 10 minutos para reducir llamadas a APIs externas
-- **CORS**: Configurado apropiadamente para desarrollo y producción
-- **No Logging**: No se registran ni almacenan las IPs analizadas
+- Las claves de API se consumen únicamente en el backend.
+- El historial de búsqueda se almacena en `localStorage` del navegador.
+- La caché del backend es temporal y se mantiene solo en memoria.
+- El proxy de Vite evita configurar CORS manualmente durante el desarrollo.
+- Los datos proceden de fuentes externas y su disponibilidad o precisión puede variar.
 
-## ⚖️ Consideraciones Legales
+## Uso responsable
 
-Esta herramienta está diseñada para propósitos de investigación OSINT legítima y seguridad de red. El uso de esta herramienta debe cumplir con:
+Este proyecto está destinado a investigación OSINT legítima, análisis de infraestructura propia y tareas de seguridad autorizadas. Cumple la normativa aplicable y los términos de uso de cada proveedor. No utilices la herramienta para actividades maliciosas, vigilancia no autorizada o escaneos sin permiso.
 
-- Las leyes locales y regionales sobre ciberseguridad
-- Los términos de servicio de las APIs utilizadas
-- Principios éticos de investigación de seguridad
+## Contribuir
 
-**No utilices esta herramienta para:**
-- Actividades maliciosas o ilegales
-- Escaneo no autorizado de sistemas
-- Acoso o vigilancia no autorizada
+1. Crea un fork del repositorio.
+2. Crea una rama para tu cambio: `git checkout -b feature/mi-mejora`.
+3. Instala las dependencias y ejecuta las comprobaciones pertinentes.
+4. Crea un commit con una descripción clara.
+5. Sube la rama y abre un Pull Request.
 
-## 🤝 Contribuciones
+Para informar de un problema o proponer una mejora, abre un [issue en GitHub](https://github.com/Antonio-Naoki/Analizador-de-inteligencia-IP/issues).
 
-Las contribuciones son bienvenidas. Por favor:
+## Licencia
 
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-## 📝 Licencia
-
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` para más detalles.
-
-## 🙏 Agradecimientos
-
-- IP-API por su API gratuita de geolocalización
-- AbuseIPDB por su base de datos de IPs maliciosas
-- VirusTotal por su plataforma de análisis de amenazas
-- Shodan por su motor de búsqueda de dispositivos en internet
-- AlienVault OTX por su plataforma de threat intelligence
-- RIPE NCC por sus datos de ASN/BGP
-
-## 📧 Contacto
-
-Para preguntas, sugerencias o reportar problemas, abre un issue en GitHub.
-
----
-
-**⚠️ Disclaimer**: Los datos proporcionados por esta herramienta son informativos y provienen de fuentes públicas. La precisión puede variar. Siempre verifica la información crítica con múltiples fuentes.
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE). Copyright (c) 2026 Antonio-Naoki.

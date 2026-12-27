@@ -113,12 +113,14 @@ function App() {
     }
 
     try {
-      const ipApiResponse = await fetch(`http://ip-api.com/json/${targetIP}?lang=${language}&fields=status,message,continent,continentCode,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,asname,mobile,proxy,hosting,query`);
+      const ipApiResponse = await fetch(`/api/geolocation/${encodeURIComponent(targetIP)}?lang=${language}`);
       const ipApiData = await ipApiResponse.json();
 
-      if (ipApiData.status !== 'fail') {
-        setIpInfo({ ...ipApiData, ip: ipApiData.query || targetIP, country_code: ipApiData.countryCode });
+      if (!ipApiResponse.ok || ipApiData.status === 'fail') {
+        throw new Error(ipApiData.error || ipApiData.message || 'Failed to fetch IP information');
       }
+
+      setIpInfo({ ...ipApiData, ip: ipApiData.query || targetIP, country_code: ipApiData.countryCode });
 
       const [threatRes, networkRes, portsRes] = await Promise.allSettled([
         fetch(`/api/threat-intel/${targetIP}`).then(r => r.json()),

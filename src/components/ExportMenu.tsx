@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Download, FileJson, FileText, FileDown, FileSpreadsheet } from 'lucide-react';
-import { exportToJSON, exportToCSV, exportToPDF, exportToMarkdown, ExportData } from '../utils/exportHelpers';
+import { exportToJSON, exportToCSV, exportToPDF, exportToMarkdown } from '../utils/exportHelpers';
+import type { ExportData } from '../utils/exportHelpers';
+import type { Translations } from '../i18n';
 
 interface ExportMenuProps {
     data: ExportData;
     disabled?: boolean;
+    t: Translations;
 }
 
-export function ExportMenu({ data, disabled }: ExportMenuProps) {
+export function ExportMenu({ data, disabled, t }: ExportMenuProps) {
     const [isOpen, setIsOpen] = useState(false);
 
     const handleExport = (format: 'json' | 'csv' | 'pdf' | 'markdown') => {
@@ -33,10 +36,12 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 disabled={disabled}
-                className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
+                className="export-button"
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
             >
                 <Download className="h-4 w-4" />
-                <span>Export Report</span>
+                <span>{t.export.report}</span>
             </button>
 
             {isOpen && !disabled && (
@@ -46,48 +51,52 @@ export function ExportMenu({ data, disabled }: ExportMenuProps) {
                         onClick={() => setIsOpen(false)}
                     ></div>
 
-                    <div className="absolute bottom-full left-0 mb-2 w-full bg-gray-700 rounded-lg shadow-lg overflow-hidden z-20 border border-gray-600">
+                    <div className="export-menu" role="menu">
                         <button
                             onClick={() => handleExport('json')}
-                            className="w-full px-4 py-3 hover:bg-gray-600 transition-colors flex items-center space-x-3 text-left"
+                            className="w-full px-4 py-3 hover:bg-[var(--hover)] transition-colors flex items-center space-x-3 text-left"
+                            role="menuitem"
                         >
                             <FileJson className="h-5 w-5 text-blue-400" />
                             <div>
                                 <div className="font-medium">JSON</div>
-                                <div className="text-xs text-gray-400">Machine-readable format</div>
+                                <div className="text-xs text-[var(--muted)]">{t.export.machineReadable}</div>
                             </div>
                         </button>
 
                         <button
                             onClick={() => handleExport('csv')}
-                            className="w-full px-4 py-3 hover:bg-gray-600 transition-colors flex items-center space-x-3 text-left border-t border-gray-600"
+                            className="w-full px-4 py-3 hover:bg-[var(--hover)] transition-colors flex items-center space-x-3 text-left border-t border-[var(--border)]"
+                            role="menuitem"
                         >
                             <FileSpreadsheet className="h-5 w-5 text-green-400" />
                             <div>
                                 <div className="font-medium">CSV</div>
-                                <div className="text-xs text-gray-400">Spreadsheet compatible</div>
+                                <div className="text-xs text-[var(--muted)]">{t.export.spreadsheet}</div>
                             </div>
                         </button>
 
                         <button
                             onClick={() => handleExport('pdf')}
-                            className="w-full px-4 py-3 hover:bg-gray-600 transition-colors flex items-center space-x-3 text-left border-t border-gray-600"
+                            className="w-full px-4 py-3 hover:bg-[var(--hover)] transition-colors flex items-center space-x-3 text-left border-t border-[var(--border)]"
+                            role="menuitem"
                         >
                             <FileDown className="h-5 w-5 text-red-400" />
                             <div>
                                 <div className="font-medium">PDF</div>
-                                <div className="text-xs text-gray-400">Professional report</div>
+                                <div className="text-xs text-[var(--muted)]">{t.export.professional}</div>
                             </div>
                         </button>
 
                         <button
                             onClick={() => handleExport('markdown')}
-                            className="w-full px-4 py-3 hover:bg-gray-600 transition-colors flex items-center space-x-3 text-left border-t border-gray-600"
+                            className="w-full px-4 py-3 hover:bg-[var(--hover)] transition-colors flex items-center space-x-3 text-left border-t border-[var(--border)]"
+                            role="menuitem"
                         >
                             <FileText className="h-5 w-5 text-purple-400" />
                             <div>
                                 <div className="font-medium">Markdown</div>
-                                <div className="text-xs text-gray-400">Documentation format</div>
+                                <div className="text-xs text-[var(--muted)]">{t.export.documentation}</div>
                             </div>
                         </button>
                     </div>

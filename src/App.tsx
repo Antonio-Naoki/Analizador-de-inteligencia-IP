@@ -1,11 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Globe, Shield, Server, MapPin, Clock, AlertTriangle, ExternalLink, Network, Sun, Moon } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Clock, Database, ExternalLink, Globe, Languages, MapPin, Moon, Network, Search, Server, Shield, Sun } from 'lucide-react';
 import { ThreatIntelCard } from './components/ThreatIntelCard';
 import { DnsRecordsTable } from './components/DnsRecordsTable';
 import { PortVisualization } from './components/PortVisualization';
 import { WhoisInfo } from './components/WhoisInfo';
 import { ExportMenu } from './components/ExportMenu';
+import { NetworkGlobe } from './components/NetworkGlobe';
+import { useLanguage } from './i18n';
 import type { ExportData } from './utils/exportHelpers';
+import type { Translations } from './i18n';
+
+interface NetworkInfo {
+  asn?: {
+    number?: string;
+    name?: string;
+    country?: string;
+  };
+  dns?: React.ComponentProps<typeof DnsRecordsTable>['data'];
+  reverseDns?: string[];
+  whois?: Record<string, unknown>;
+}
 
 interface IPInfo {
   ip: string;
@@ -36,13 +50,14 @@ interface IPInfo {
 }
 
 function App() {
+  const { language, setLanguage, t } = useLanguage();
   const [ip, setIp] = useState('');
   const [ipInfo, setIpInfo] = useState<IPInfo | null>(null);
-  const [threatIntel, setThreatIntel] = useState<any>(null);
-  const [networkInfo, setNetworkInfo] = useState<any>(null);
-  const [portInfo, setPortInfo] = useState<any>(null);
+  const [threatIntel, setThreatIntel] = useState<React.ComponentProps<typeof ThreatIntelCard>['data']>(null);
+  const [networkInfo, setNetworkInfo] = useState<NetworkInfo | null>(null);
+  const [portInfo, setPortInfo] = useState<React.ComponentProps<typeof PortVisualization>['data']>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<keyof Translations['errors'] | ''>('');
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [userIP, setUserIP] = useState('');
   const [darkMode, setDarkMode] = useState(true);
@@ -62,11 +77,8 @@ function App() {
 
   useEffect(() => {
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
   }, [darkMode]);
 
   const getUserIP = async () => {
@@ -74,14 +86,14 @@ function App() {
       const response = await fetch('https://api.ipify.org?format=json');
       const data = await response.json();
       setUserIP(data.ip);
-    } catch (error) {
+    } catch {
       console.log('Could not fetch user IP');
     }
   };
 
   const validateIP = (ip: string): boolean => {
     const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-    const ipv6Regex = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/;
+    const ipv6Regex = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/;
 
     return ipv4Regex.test(ip) || ipv6Regex.test(ip);
   };
@@ -95,21 +107,19 @@ function App() {
     setPortInfo(null);
 
     if (!validateIP(targetIP)) {
-      setError('Por favor ingresa una dirección IP válida');
+      setError('invalid');
       setLoading(false);
       return;
     }
 
     try {
-      // Fetch basic IP info
-      const ipApiResponse = await fetch(`http://ip-api.com/json/${targetIP}?fields=status,message,continent,continentCode,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,asname,mobile,proxy,hosting,query`);
+      const ipApiResponse = await fetch(`http://ip-api.com/json/${targetIP}?lang=${language}&fields=status,message,continent,continentCode,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,asname,mobile,proxy,hosting,query`);
       const ipApiData = await ipApiResponse.json();
 
       if (ipApiData.status !== 'fail') {
-        setIpInfo(ipApiData);
+        setIpInfo({ ...ipApiData, ip: ipApiData.query || targetIP, country_code: ipApiData.countryCode });
       }
 
-      // Fetch enhanced data from our backend
       const [threatRes, networkRes, portsRes] = await Promise.allSettled([
         fetch(`/api/threat-intel/${targetIP}`).then(r => r.json()),
         fetch(`/api/network/${targetIP}`).then(r => r.json()),
@@ -128,14 +138,12 @@ function App() {
         setPortInfo(portsRes.value);
       }
 
-      // Update search history
       const newHistory = [targetIP, ...searchHistory.filter(h => h !== targetIP)].slice(0, 10);
       setSearchHistory(newHistory);
       localStorage.setItem('ipSearchHistory', JSON.stringify(newHistory));
-
     } catch (err) {
       console.error('Error fetching IP info:', err);
-      setError('Error al obtener información de la IP. Por favor intenta de nuevo.');
+      setError('fetch');
     } finally {
       setLoading(false);
     }
@@ -158,313 +166,269 @@ function App() {
   };
 
   const LoadingSkeleton = () => (
-    <div className="animate-pulse">
-      <div className="h-4 bg-gray-700 rounded w-3/4 mb-2"></div>
-      <div className="h-4 bg-gray-700 rounded w-1/2 mb-2"></div>
-      <div className="h-4 bg-gray-700 rounded w-2/3"></div>
+    <div className="animate-pulse space-y-3">
+      <div className="loading-line w-3/4"></div>
+      <div className="loading-line w-1/2"></div>
+      <div className="loading-line w-2/3"></div>
     </div>
   );
 
+  const displayIP = ipInfo?.query || ipInfo?.ip || ip || userIP || '203.0.113.42';
+
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Header */}
-      <header className="bg-gray-800 shadow-lg border-b border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Shield className="h-8 w-8 text-blue-400" />
-              <div>
-                <h1 className="text-2xl font-bold text-white">Analizador de Inteligencia IP</h1>
-                <p className="text-sm text-gray-400">Análisis completo OSINT de direcciones IP</p>
+    <div className="app-shell">
+      <div className="background-grid" aria-hidden="true"></div>
+
+      <header className="topbar">
+        <div className="page-container topbar-inner">
+          <div className="brand">
+            <span className="brand-mark"><Shield size={19} strokeWidth={1.8} /></span>
+            <span className="brand-copy">
+              <strong>{t.brandName}</strong>
+              <span>{t.brandSubtitle}</span>
+            </span>
+          </div>
+          <div className="topbar-actions">
+            {userIP && (
+              <div className="user-ip">
+                <span>{t.yourIP}</span>
+                <strong>{userIP}</strong>
               </div>
+            )}
+            <div className="language-switch" role="group" aria-label={t.languageSelector}>
+              <Languages size={15} aria-hidden="true" />
+              <button type="button" className={language === 'es' ? 'active' : ''} onClick={() => setLanguage('es')} aria-pressed={language === 'es'}>ES</button>
+              <button type="button" className={language === 'en' ? 'active' : ''} onClick={() => setLanguage('en')} aria-pressed={language === 'en'}>EN</button>
             </div>
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                title="Toggle theme"
-              >
-                {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
-              {userIP && (
-                <div className="text-right">
-                  <p className="text-sm text-gray-400">Tu IP:</p>
-                  <p className="text-lg font-mono text-blue-400">{userIP}</p>
-                </div>
-              )}
-            </div>
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              className="theme-toggle"
+              title={darkMode ? t.lightTheme : t.darkTheme}
+              aria-label={darkMode ? t.lightTheme : t.darkTheme}
+            >
+              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Search Form */}
-        <div className="bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                value={ip}
-                onChange={(e) => setIp(e.target.value)}
-                placeholder="Ingresa una dirección IP (ej: 8.8.8.8)"
-                className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
-              />
+      <main className="page-container main-content">
+        <section className="hero-card">
+          <div className="hero-visual">
+            <div className="hero-copy">
+              <h1>{t.titleLine1}<br /><span>{t.titleLine2}</span></h1>
+              <p>{t.heroSubtitle}</p>
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white rounded-lg font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
-            >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  <span>Analizando...</span>
-                </>
-              ) : (
-                <>
-                  <Search className="h-4 w-4" />
-                  <span>Analizar IP</span>
-                </>
-              )}
-            </button>
-          </form>
 
-          {/* Search History */}
-          {searchHistory.length > 0 && (
-            <div className="mt-4">
-              <p className="text-sm text-gray-400 mb-2">Búsquedas recientes:</p>
-              <div className="flex flex-wrap gap-2">
-                {searchHistory.slice(0, 5).map((historyIP, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setIp(historyIP)}
-                    className="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-sm text-gray-300 rounded-full transition-colors duration-200 font-mono"
-                  >
-                    {historyIP}
+            <div className="globe-container">
+              <NetworkGlobe />
+              <div className="ip-status">
+                <span className="status-dot"></span>
+                <strong>{displayIP}</strong>
+                <span>{t.active}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-details">
+            <form onSubmit={handleSubmit} className="search-form">
+                <label htmlFor="ip-address">{t.ipLabel}</label>
+                <div className="search-control">
+                  <Search className="search-icon" size={20} />
+                  <input
+                    id="ip-address"
+                    type="text"
+                    value={ip}
+                    onChange={(e) => setIp(e.target.value)}
+                    placeholder={t.ipPlaceholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <button type="submit" disabled={loading || !ip.trim()}>
+                    {loading ? (
+                      <>
+                        <span className="spinner"></span>
+                        <span>{t.analyzing}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{t.analyze}</span>
+                        <ArrowRight size={18} />
+                      </>
+                    )}
                   </button>
-                ))}
+                </div>
+                <p className="search-hint">{t.searchHint}</p>
+            </form>
+
+            {searchHistory.length > 0 && (
+              <div className="search-history">
+                <span>{t.recent}</span>
+                <div>
+                  {searchHistory.slice(0, 5).map((historyIP) => (
+                    <button key={historyIP} onClick={() => setIp(historyIP)}>{historyIP}</button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {error && (
-            <div className="mt-4 p-4 bg-red-900 border border-red-700 rounded-lg flex items-center space-x-2">
-              <AlertTriangle className="h-5 w-5 text-red-400" />
-              <p className="text-red-200">{error}</p>
-            </div>
-          )}
-        </div>
+            {error && (
+              <div className="error-message" role="alert">
+                <AlertTriangle size={19} />
+                <p>{t.errors[error]}</p>
+              </div>
+            )}
+          </div>
+        </section>
 
-        {/* Results */}
+        {!loading && !ipInfo && (
+          <section className="feature-grid" aria-label={t.featuresAria}>
+            <article className="feature-card">
+              <span className="feature-icon cyan"><Shield size={21} /></span>
+              <div>
+                <h3>{t.featureThreatTitle}</h3>
+                <p>{t.featureThreatDescription}</p>
+              </div>
+            </article>
+            <article className="feature-card">
+              <span className="feature-icon green"><Network size={21} /></span>
+              <div>
+                <h3>{t.featureNetworkTitle}</h3>
+                <p>{t.featureNetworkDescription}</p>
+              </div>
+            </article>
+            <article className="feature-card">
+              <span className="feature-icon violet"><MapPin size={21} /></span>
+              <div>
+                <h3>{t.featureGeoTitle}</h3>
+                <p>{t.featureGeoDescription}</p>
+              </div>
+            </article>
+          </section>
+        )}
+
         {(loading || ipInfo) && (
-          <div className="space-y-6">
-            {/* Threat Intelligence - Full Width */}
-            <ThreatIntelCard data={threatIntel} loading={loading} />
-
-            {/* Basic Info Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-              {/* Basic Information */}
-              <div className="bg-gray-800 rounded-lg shadow-lg p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <Globe className="h-5 w-5 text-blue-400" />
-                  <h2 className="text-xl font-semibold">Información Básica</h2>
-                </div>
-                {loading ? (
-                  <LoadingSkeleton />
-                ) : ipInfo ? (
-                  <div className="space-y-3">
-                    <div>
-                      <span className="text-gray-400">IP:</span>
-                      <span className="ml-2 font-mono text-blue-400">{ipInfo.ip}</span>
-                    </div>
-                    {ipInfo.country && (
-                      <div>
-                        <span className="text-gray-400">País:</span>
-                        <span className="ml-2">{ipInfo.country} ({ipInfo.country_code})</span>
-                      </div>
-                    )}
-                    {ipInfo.city && (
-                      <div>
-                        <span className="text-gray-400">Ciudad:</span>
-                        <span className="ml-2">{ipInfo.city}</span>
-                      </div>
-                    )}
-                    {ipInfo.regionName && (
-                      <div>
-                        <span className="text-gray-400">Región:</span>
-                        <span className="ml-2">{ipInfo.regionName}</span>
-                      </div>
-                    )}
-                    {ipInfo.zip && (
-                      <div>
-                        <span className="text-gray-400">Código Postal:</span>
-                        <span className="ml-2">{ipInfo.zip}</span>
-                      </div>
-                    )}
-                    {ipInfo.timezone && (
-                      <div>
-                        <span className="text-gray-400">Zona Horaria:</span>
-                        <span className="ml-2">{ipInfo.timezone}</span>
-                      </div>
-                    )}
-                  </div>
-                ) : null}
+          <section className="results-section">
+            <div className="results-heading">
+              <div>
+                <div className="eyebrow">{t.resultsEyebrow}</div>
+                <h2>{loading ? t.collecting : displayIP}</h2>
               </div>
+              <span className="analysis-status"><Activity size={15} />{loading ? t.inProgress : t.completed}</span>
+            </div>
 
-              {/* Geolocation */}
-              <div className="bg-gray-800 rounded-lg shadow-lg p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <MapPin className="h-5 w-5 text-green-400" />
-                  <h2 className="text-xl font-semibold">Geolocalización</h2>
+            <ThreatIntelCard data={threatIntel} loading={loading} t={t} />
+
+            <div className="results-grid">
+              <article className="panel result-card">
+                <div className="panel-heading">
+                  <span className="panel-icon cyan"><Globe size={20} /></span>
+                  <h2>{t.basicInfo}</h2>
                 </div>
-                {loading ? (
-                  <LoadingSkeleton />
-                ) : ipInfo && (ipInfo.lat || ipInfo.latitude) ? (
-                  <div className="space-y-3">
-                    <div>
-                      <span className="text-gray-400">Latitud:</span>
-                      <span className="ml-2 font-mono">{ipInfo.lat || ipInfo.latitude}</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-400">Longitud:</span>
-                      <span className="ml-2 font-mono">{ipInfo.lon || ipInfo.longitude}</span>
-                    </div>
+                {loading ? <LoadingSkeleton /> : ipInfo ? (
+                  <dl className="info-list">
+                    <div><dt>{t.ipAddress}</dt><dd className="mono accent">{displayIP}</dd></div>
+                    {ipInfo.country && <div><dt>{t.country}</dt><dd>{ipInfo.country} ({ipInfo.country_code})</dd></div>}
+                    {ipInfo.city && <div><dt>{t.city}</dt><dd>{ipInfo.city}</dd></div>}
+                    {ipInfo.regionName && <div><dt>{t.region}</dt><dd>{ipInfo.regionName}</dd></div>}
+                    {ipInfo.zip && <div><dt>{t.postalCode}</dt><dd>{ipInfo.zip}</dd></div>}
+                    {ipInfo.timezone && <div><dt>{t.timezone}</dt><dd>{ipInfo.timezone}</dd></div>}
+                  </dl>
+                ) : null}
+              </article>
+
+              <article className="panel result-card">
+                <div className="panel-heading">
+                  <span className="panel-icon green"><MapPin size={20} /></span>
+                  <h2>{t.geolocation}</h2>
+                </div>
+                {loading ? <LoadingSkeleton /> : ipInfo && (ipInfo.lat || ipInfo.latitude) ? (
+                  <div>
+                    <dl className="info-list">
+                      <div><dt>{t.latitude}</dt><dd className="mono">{ipInfo.lat || ipInfo.latitude}</dd></div>
+                      <div><dt>{t.longitude}</dt><dd className="mono">{ipInfo.lon || ipInfo.longitude}</dd></div>
+                    </dl>
                     <a
                       href={`https://www.google.com/maps?q=${ipInfo.lat || ipInfo.latitude},${ipInfo.lon || ipInfo.longitude}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 text-blue-400 hover:text-blue-300 transition-colors duration-200"
+                      className="text-link"
                     >
-                      <span>Ver en Google Maps</span>
-                      <ExternalLink className="h-4 w-4" />
+                      {t.viewMaps} <ExternalLink size={15} />
                     </a>
                   </div>
-                ) : (
-                  <p className="text-gray-500">No disponible</p>
-                )}
-              </div>
+                ) : <p className="empty-copy">{t.infoUnavailable}</p>}
+              </article>
 
-              {/* Network Information */}
-              <div className="bg-gray-800 rounded-lg shadow-lg p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <Server className="h-5 w-5 text-purple-400" />
-                  <h2 className="text-xl font-semibold">Red e ISP</h2>
+              <article className="panel result-card">
+                <div className="panel-heading">
+                  <span className="panel-icon violet"><Server size={20} /></span>
+                  <h2>{t.networkIsp}</h2>
                 </div>
-                {loading ? (
-                  <LoadingSkeleton />
-                ) : ipInfo ? (
-                  <div className="space-y-3">
-                    {ipInfo.isp && (
-                      <div>
-                        <span className="text-gray-400">ISP:</span>
-                        <span className="ml-2">{ipInfo.isp}</span>
-                      </div>
-                    )}
-                    {ipInfo.org && (
-                      <div>
-                        <span className="text-gray-400">Organización:</span>
-                        <span className="ml-2">{ipInfo.org}</span>
-                      </div>
-                    )}
-                    {ipInfo.as && (
-                      <div>
-                        <span className="text-gray-400">AS:</span>
-                        <span className="ml-2 font-mono">{ipInfo.as}</span>
-                      </div>
-                    )}
-                    {ipInfo.asname && (
-                      <div>
-                        <span className="text-gray-400">AS Name:</span>
-                        <span className="ml-2">{ipInfo.asname}</span>
-                      </div>
-                    )}
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {ipInfo.mobile && (
-                        <span className="px-2 py-1 bg-blue-900 text-blue-200 text-xs rounded-full">Móvil</span>
-                      )}
-                      {ipInfo.proxy && (
-                        <span className="px-2 py-1 bg-yellow-900 text-yellow-200 text-xs rounded-full">Proxy</span>
-                      )}
-                      {ipInfo.hosting && (
-                        <span className="px-2 py-1 bg-purple-900 text-purple-200 text-xs rounded-full">Hosting</span>
-                      )}
+                {loading ? <LoadingSkeleton /> : ipInfo ? (
+                  <div>
+                    <dl className="info-list">
+                      {ipInfo.isp && <div><dt>ISP</dt><dd>{ipInfo.isp}</dd></div>}
+                      {ipInfo.org && <div><dt>{t.organization}</dt><dd>{ipInfo.org}</dd></div>}
+                      {ipInfo.as && <div><dt>AS</dt><dd className="mono">{ipInfo.as}</dd></div>}
+                      {ipInfo.asname && <div><dt>{t.asName}</dt><dd>{ipInfo.asname}</dd></div>}
+                    </dl>
+                    <div className="network-flags">
+                      {ipInfo.mobile && <span>{t.mobile}</span>}
+                      {ipInfo.proxy && <span>{t.proxy}</span>}
+                      {ipInfo.hosting && <span>{t.hosting}</span>}
                     </div>
                   </div>
                 ) : null}
-              </div>
+              </article>
 
-              {/* ASN Information */}
               {networkInfo?.asn && (
-                <div className="bg-gray-800 rounded-lg shadow-lg p-6">
-                  <div className="flex items-center space-x-2 mb-4">
-                    <Network className="h-5 w-5 text-indigo-400" />
-                    <h2 className="text-xl font-semibold">AS Network</h2>
+                <article className="panel result-card">
+                  <div className="panel-heading">
+                    <span className="panel-icon cyan"><Network size={20} /></span>
+                    <h2>{t.autonomousSystem}</h2>
                   </div>
-                  <div className="space-y-3">
-                    <div>
-                      <span className="text-gray-400">ASN:</span>
-                      <span className="ml-2 font-mono">{networkInfo.asn.number}</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-400">Name:</span>
-                      <span className="ml-2">{networkInfo.asn.name}</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-400">Country:</span>
-                      <span className="ml-2">{networkInfo.asn.country}</span>
-                    </div>
-                  </div>
-                </div>
+                  <dl className="info-list">
+                    <div><dt>ASN</dt><dd className="mono">{networkInfo.asn.number}</dd></div>
+                    <div><dt>{t.name}</dt><dd>{networkInfo.asn.name}</dd></div>
+                    <div><dt>{t.country}</dt><dd>{networkInfo.asn.country}</dd></div>
+                  </dl>
+                </article>
               )}
 
-              {/* Actions */}
-              <div className="bg-gray-800 rounded-lg shadow-lg p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <Clock className="h-5 w-5 text-indigo-400" />
-                  <h2 className="text-xl font-semibold">Acciones</h2>
+              <article className="panel result-card">
+                <div className="panel-heading">
+                  <span className="panel-icon green"><Clock size={20} /></span>
+                  <h2>{t.actions}</h2>
                 </div>
-                <div className="space-y-3">
-                  <ExportMenu data={exportData} disabled={!ipInfo} />
-
+                <div className="action-list">
+                  <ExportMenu data={exportData} disabled={!ipInfo} t={t} />
                   {ipInfo && (
                     <a
-                      href={`https://www.shodan.io/host/${ipInfo.query || ipInfo.ip}`}
+                      href={`https://www.shodan.io/host/${displayIP}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
+                      className="secondary-button"
                     >
-                      <ExternalLink className="h-4 w-4" />
-                      <span>Ver en Shodan</span>
+                      <ExternalLink size={16} />{t.viewShodan}
                     </a>
                   )}
                 </div>
-              </div>
+              </article>
             </div>
 
-            {/* DNS Records */}
-            <DnsRecordsTable
-              data={networkInfo?.dns}
-              reverseDns={networkInfo?.reverseDns}
-              loading={loading}
-            />
-
-            {/* WHOIS Information */}
-            <WhoisInfo data={networkInfo?.whois} loading={loading} />
-
-            {/* Port Analysis */}
-            <PortVisualization data={portInfo} loading={loading} />
-          </div>
+            <DnsRecordsTable data={networkInfo?.dns} reverseDns={networkInfo?.reverseDns} loading={loading} t={t} />
+            <WhoisInfo data={networkInfo?.whois} loading={loading} t={t} />
+            <PortVisualization data={portInfo} loading={loading} t={t} />
+          </section>
         )}
 
-        {/* Footer */}
-        <footer className="mt-12 text-center text-gray-500">
-          <p>© 2025 Analizador de Inteligencia IP - Herramienta OSINT para análisis de direcciones IP</p>
-          <p className="text-sm mt-2">Datos obtenidos de múltiples fuentes públicas. Use esta información de manera responsable.</p>
-          <p className="text-xs mt-2 text-gray-600">
-            Powered by: IP-API, AbuseIPDB, VirusTotal, IPQualityScore, AlienVault OTX, Shodan
-          </p>
+        <footer className="site-footer">
+          <div className="footer-brand"><Database size={16} /><span>{t.publicSources}</span></div>
+          <p>IP-API · AbuseIPDB · VirusTotal · IPQualityScore · AlienVault OTX · Shodan</p>
+          <p className="footer-note">© {new Date().getFullYear()} {t.footerNote}</p>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }
